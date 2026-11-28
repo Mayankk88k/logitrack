@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogiTrack | Logistics Management</title>
+
+    <link rel="stylesheet" href="./style.css">
+
+    <style>
+        /* =========================
+           DASHBOARD
+        ========================= */
+
+        .dashboard {
+            padding: 100px 8% 80px;
+            background: #f5f5f7;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .dashboard-header h2 {
+            font-size: 36px;
+            letter-spacing: -1.5px;
+        }
+
+        .dashboard-header p {
+            color: #777;
+            margin-top: 8px;
+        }
+
+        .dashboard-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .dashboard-btn {
+            padding: 12px 20px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .dashboard-btn.primary {
+            background: #111;
+            color: white;
+        }
+
+        .dashboard-btn.secondary {
+            background: white;
+            color: #111;
+            border: 1px solid #ddd;
+        }
+
+        .dashboard-btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.85;
+        }
+
+        /* =========================
+           STATS
+        ========================= */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 22px;
+            border: 1px solid #eee;
+        }
+
+        .stat-card p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .stat-card h3 {
+            font-size: 34px;
+            margin-top: 12px;
+        }
+
+        /* =========================
+           SHIPMENT PANEL
+        ========================= */
+
+        .shipment-panel {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            border: 1px solid #eee;
+        }
+
+        .shipment-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .shipment-panel-header h3 {
+            font-size: 24px;
+        }
+
+        .shipment-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .shipment-controls input,
+        .shipment-controls select {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            background: white;
+            outline: none;
+        }
+
+        /* =========================
+           SHIPMENT TABLE
+        ========================= */
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .shipment-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        .shipment-table th {
+            text-align: left;
+            color: #777;
+            font-size: 13px;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .shipment-table td {
+            padding: 18px 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .shipment-table tr:hover {
+            background: #fafafa;
+        }
+
+        /* =========================
+           STATUS
+        ========================= */
+
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status.pending {
+            background: #fff4d6;
+            color: #956600;
+        }
+
+        .status.in-transit {
+            background: #e4f0ff;
+            color: #1559a6;
+        }
+
+        .status.delivered {
+            background: #e1f7e9;
+            color: #187344;
+        }
+
+        .status.cancelled {
+            background: #ffe4e4;
+            color: #a11;
+        }
+
+        .track-btn {
+            padding: 8px 14px;
+            background: #111;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        /* =========================
+           MODAL
+        ========================= */
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 35px;
+            border-radius: 24px;
+            max-width: 450px;
+            width: 100%;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+        }
+
+        .modal-content p {
+            margin: 12px 0;
+            color: #555;
+        }
+
+        .close-modal {
+            margin-top: 20px;
+            padding: 12px 22px;
+            background: #111;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+        }
+
+        .error-message {
+            padding: 20px;
+            background: #fff0f0;
+            color: #a11;
+            border-radius: 12px;
+        }
+
+        /* =========================
+           TRACK SHIPMENT
+        ========================= */
+
+        .track-shipment-section {
+            padding: 100px 8%;
+            background: #f5f5f7;
+        }
+
+        .track-shipment-container {
+            background: #ffffff;
+            border: 1px solid #eeeeee;
+            border-radius: 28px;
+            padding: 60px;
+            max-width: 1100px;
+            margin: auto;
+            text-align: center;
+        }
+
+        .track-shipment-container h2 {
+            font-size: 42px;
+            letter-spacing: -1.5px;
+            margin: 15px 0;
+        }
+
+        .track-shipment-container > p:not(.eyebrow) {
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        .track-input-group {
+            display: flex;
+            max-width: 500px;
+            margin: auto;
+            gap: 12px;
+        }
+
+        .track-input-group input {
+            flex: 1;
+            min-width: 0;
+            padding: 16px 20px;
+            border: 1px solid #ddd;
+            border-radius: 14px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .track-input-group input:focus {
+            border-color: #111;
+        }
+
+        .track-input-group button {
+            padding: 16px 24px;
+            background: #111;
+            color: white;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .track-input-group button:hover {
+            opacity: 0.85;
+            transform: translateY(-2px);
+        }
+
+        .tracking-result-card {
+            margin: 30px auto 0;
+            max-width: 500px;
+            text-align: left;
+            padding: 25px;
+            border: 1px solid #eee;
+            border-radius: 20px;
+            background: #fafafa;
+        }
+
+        .tracking-result-card h3 {
+            margin-bottom: 20px;
+        }
+
+        .tracking-result-card p {
+            margin: 12px 0;
+            color: #555;
+        }
+
+        .tracking-status {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            background: #e4f0ff;
+            color: #1559a6;
+        }
+
+        .tracking-error {
+            margin-top: 20px;
+            color: #b42318;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 900px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .dashboard {
+                padding: 100px 5% 50px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 18px;
+            }
+
+            .stat-card h3 {
+                font-size: 26px;
+            }
+
+            .dashboard-header h2 {
+                font-size: 28px;
+            }
+
+            .track-shipment-section {
+                padding: 60px 5%;
+            }
+
+            .track-shipment-container {
+                padding: 30px 20px;
+            }
+
+            .track-shipment-container h2 {
+                font-size: 30px;
+            }
+
+            .track-input-group {
+                flex-direction: column;
+            }
+
+            .track-input-group button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =========================
+     NAVBAR
+========================= -->
+
+<nav class="navbar">
+    <div class="nav-container">
+
+        <a href="#home" class="logo">LogiTrack.</a>
+
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#platform">Platform</a>
+            <a href="#dashboard">Dashboard</a>
+            <a href="#about">About</a>
+            <a href="#track-shipment">Track Shipment</a>
+        </div>
+
+        <a href="#dashboard" class="nav-button">View Shipments</a>
+
+    </div>
+</nav>
+
+<!-- =========================
+     HERO
+========================= -->
+
+<section class="hero" id="home">
+
+    <div class="hero-content">
+
+        <p class="eyebrow">SMART LOGISTICS MANAGEMENT</p>
+
+        <h1>Moving the world.<br>One shipment at a time.</h1>
+
+        <p class="hero-description">
+            Simplifying logistics with intelligent shipment tracking,
+            customer management and real-time operational visibility.
+        </p>
+
+        <div class="hero-buttons">
+
+            <a href="#dashboard" class="primary-button">
+                Explore Dashboard
+            </a>
+
+            <a href="#platform" class="secondary-button">
+                Discover Platform
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- =========================
+     INTRO
+========================= -->
+
+<section class="intro-section" id="about">
+
+    <div class="intro-label">
+        ABOUT LOGITRACK
+    </div>
+
+    <div class="intro-content">
+
+        <h2>
+            Logistics management,<br>
+            made simple.
+        </h2>
+
+        <p>
+            LogiTrack is a logistics management system designed to simplify
+            shipment operations. Manage customers, monitor shipments,
+            track delivery status and access shipment information
+            through a centralized platform.
+        </p>
+
+    </div>
+
+</section>
+
+<!-- =========================
+     PLATFORM
+========================= -->
+
+<section class="platform-section" id="platform">
+
+    <div class="platform-heading">
+
+        <p class="eyebrow">OUR PLATFORM</p>
+
+        <h2>Everything connected.</h2>
+
+    </div>
+
+    <div class="feature-grid">
+
+        <div class="feature-card feature-dark">
+            <span class="feature-number">01</span>
+            <h3>Shipment Management</h3>
+            <p>Create and manage shipments from a centralized system.</p>
+        </div>
+
+        <div class="feature-card feature-light">
+            <span class="feature-number">02</span>
+            <h3>Customer Database</h3>
+            <p>Access customer information and maintain organized records.</p>
+        </div>
+
+        <div class="feature-card feature-green">
+            <span class="feature-number">03</span>
+            <h3>Delivery Tracking</h3>
+            <p>Monitor shipment status from dispatch to delivery.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- =========================
+     TRACK SHIPMENT
+========================= -->
+
+<section class="track-shipment-section" id="track-shipment">
+
+    <div class="track-shipment-container">
+
+        <p class="eyebrow">SHIPMENT TRACKING</p>
+
+        <h2>Track your shipment.</h2>
+
+        <p>Enter your shipment ID to check its current delivery status.</p>
+
+        <div class="track-input-group">
+
+            <input
+                type="number"
+                id="tracking-id"
+                placeholder="Enter Shipment ID (e.g. 4)"
+                min="1"
+            >
+
+            <button onclick="trackShipment()">
+                Track Shipment
+            </button>
+
+        </div>
+
+        <div id="tracking-result"></div>
+
+    </div>
+
+</section>
+
+<!-- =========================
+     DASHBOARD
+========================= -->
+
+<section class="dashboard" id="dashboard">
+
+    <div class="dashboard-header">
+
+        <div>
+            <p class="eyebrow">OPERATIONS OVERVIEW</p>
+            <h2>Shipment Dashboard</h2>
+            <p>Monitor and manage your logistics operations.</p>
+        </div>
+
+        <div class="dashboard-actions">
+
+            <button class="dashboard-btn secondary" onclick="loadShipments()">
+                ↻ Refresh
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- STATS -->
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <p>Total Shipments</p>
+            <h3 id="total-shipments">0</h3>
+        </div>
+
+        <div class="stat-card">
+            <p>In Transit</p>
+            <h3 id="in-transit">0</h3>
+        </div>
+
+        <div class="stat-card">
+            <p>Delivered</p>
+            <h3 id="delivered">0</h3>
+        </div>
+
+        <div class="stat-card">
+            <p>Pending</p>
+            <h3 id="pending">0</h3>
+        </div>
+
+    </div>
+
+    <!-- SHIPMENT TABLE -->
+
+    <div class="shipment-panel">
+
+        <div class="shipment-panel-header">
+
+            <h3>All Shipments</h3>
+
+            <div class="shipment-controls">
+
+                <input
+                    type="search"
+                    id="shipment-search"
+                    placeholder="Search shipment..."
+                >
+
+                <select id="status-filter">
+                    <option value="all">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="in transit">In Transit</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+
+            </div>
+
+        </div>
+
+        <div id="shipments-container">
+            <div class="loading">Loading shipments...</div>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- =========================
+     CLOSING SECTION
+========================= -->
+
+<section class="closing-section">
+
+    <h2>Better logistics.<br>Better possibilities.</h2>
+
+    <a href="#track-shipment" class="primary-button">
+        Track Your Shipment
+    </a>
+
+</section>
+
+<!-- =========================
+     TRACKING MODAL
+========================= -->
+
+<div class="modal" id="shipment-modal">
+
+    <div class="modal-content">
+
+        <h2>Shipment Details</h2>
+
+        <div id="modal-details"></div>
+
+        <button class="close-modal" onclick="closeShipmentModal()">
+            Close
+        </button>
+
+    </div>
+
+</div>
+
+<!-- =========================
+     FOOTER
+========================= -->
+
+<footer class="footer">
+
+    <div class="footer-top">
+
+        <h2>LogiTrack.</h2>
+
+        <p>Intelligent logistics management.</p>
+
+    </div>
+
+    <div class="footer-bottom">
+
+        <p>© <span id="year"></span> LogiTrack. All rights reserved.</p>
+
+        <a href="#home">Back to top ↑</a>
+
+    </div>
+
+</footer>
+
+<!-- =========================
+     JAVASCRIPT
+========================= -->
+
+<script src="./script.js"></script>
+
+<script>
+
+    // ==================================
+    // SHIPMENT TABLE
+    // ==================================
+
+    window.allShipments = window.allShipments || [];
+
+    async function loadShipments() {
+
+        const container = document.querySelector("#shipments-container");
+
+        container.innerHTML = '<div class="loading">Loading shipments...</div>';
+
+        try {
+
+            const response = await fetch("http://127.0.0.1:8000/shipments");
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch shipment data");
+            }
+
+            window.allShipments = await response.json();
+
+            updateStatistics(window.allShipments);
+            renderShipmentTable(window.allShipments);
+
+        } catch (error) {
+
+            console.error(error);
+
+            container.innerHTML = `
+                <div class="error-message">
+                    Unable to load shipments. Make sure the FastAPI backend is running.
+                </div>
+            `;
+
+        }
+
+    }
+
+    // ==================================
+    // UPDATE STATISTICS
+    // ==================================
+
+    function updateStatistics(shipments) {
+
+        document.getElementById("total-shipments").textContent = shipments.length;
+
+        document.getElementById("in-transit").textContent =
+            shipments.filter(s => s.status?.toLowerCase() === "in transit").length;
+
+        document.getElementById("delivered").textContent =
+            shipments.filter(s => s.status?.toLowerCase() === "delivered").length;
+
+        document.getElementById("pending").textContent =
+            shipments.filter(s => s.status?.toLowerCase() === "pending").length;
+
+    }
+
+    // ==================================
+    // RENDER SHIPMENT TABLE
+    // ==================================
+
+    function renderShipmentTable(shipments) {
+
+        const container = document.getElementById("shipments-container");
+
+        if (!shipments.length) {
+            container.innerHTML = "<p>No shipments found.</p>";
+            return;
+        }
+
+        container.innerHTML = `
+            <div class="table-wrapper">
+
+                <table class="shipment-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Origin</th>
+                            <th>Destination</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Cost</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        ${shipments.map(shipment => {
+
+                            const statusClass = shipment.status
+                                ?.toLowerCase()
+                                .replace(/\s+/g, "-");
+
+                            return `
+                                <tr>
+                                    <td>#${shipment.shipment_id}</td>
+                                    <td>${shipment.origin}</td>
+                                    <td>${shipment.destination}</td>
+                                    <td>${shipment.shipment_date}</td>
+
+                                    <td>
+                                        <span class="status ${statusClass}">
+                                            ${shipment.status}
+                                        </span>
+                                    </td>
+
+                                    <td>₹${shipment.shipping_cost}</td>
+
+                                    <td>
+                                        <button
+                                            class="track-btn"
+                                            onclick="showShipmentDetails(${shipment.shipment_id})">
+                                            View
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+
+                        }).join("")}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        `;
+
+    }
+
+    // ==================================
+    // SEARCH SHIPMENTS
+    // ==================================
+
+    document.getElementById("shipment-search").addEventListener("input", filterShipments);
+
+    document.getElementById("status-filter").addEventListener("change", filterShipments);
+
+    function filterShipments() {
+
+        const searchValue = document
+            .getElementById("shipment-search")
+            .value
+            .toLowerCase();
+
+        const statusValue = document
+            .getElementById("status-filter")
+            .value
+            .toLowerCase();
+
+        const filtered = window.allShipments.filter(shipment => {
+
+            const matchesSearch =
+                String(shipment.shipment_id).includes(searchValue) ||
+                shipment.origin.toLowerCase().includes(searchValue) ||
+                shipment.destination.toLowerCase().includes(searchValue);
+
+            const matchesStatus =
+                statusValue === "all" ||
+                shipment.status.toLowerCase() === statusValue;
+
+            return matchesSearch && matchesStatus;
+
+        });
+
+        renderShipmentTable(filtered);
+
+    }
+
+    // ==================================
+    // VIEW SHIPMENT DETAILS
+    // ==================================
+
+    function showShipmentDetails(id) {
+
+        const shipment = window.allShipments.find(s => s.shipment_id === id);
+
+        if (!shipment) return;
+
+        document.getElementById("modal-details").innerHTML = `
+
+            <p><strong>Shipment ID:</strong> #${shipment.shipment_id}</p>
+            <p><strong>Customer ID:</strong> ${shipment.customer_id}</p>
+            <p><strong>Origin:</strong> ${shipment.origin}</p>
+            <p><strong>Destination:</strong> ${shipment.destination}</p>
+            <p><strong>Shipment Date:</strong> ${shipment.shipment_date}</p>
+            <p><strong>Delivery Date:</strong> ${shipment.delivery_date || "Not yet delivered"}</p>
+            <p><strong>Status:</strong> ${shipment.status}</p>
+            <p><strong>Shipping Cost:</strong> ₹${shipment.shipping_cost}</p>
+
+        `;
+
+        document.getElementById("shipment-modal").classList.add("active");
+
+    }
+
+    // ==================================
+    // CLOSE MODAL
+    // ==================================
+
+    function closeShipmentModal() {
+        document.getElementById("shipment-modal").classList.remove("active");
+    }
+
+    document.getElementById("shipment-modal").addEventListener("click", function(e) {
+
+        if (e.target === this) {
+            closeShipmentModal();
+        }
+
+    });
+
+    // ==================================
+    // TRACK SHIPMENT
+    // ==================================
+
+    async function trackShipment() {
+
+        const shipmentId = document.getElementById("tracking-id").value.trim();
+        const resultContainer = document.getElementById("tracking-result");
+
+        if (!shipmentId) {
+
+            resultContainer.innerHTML = `
+                <p class="tracking-error">Please enter a shipment ID.</p>
+            `;
+
+            return;
+        }
+
+        resultContainer.innerHTML = `<p>Searching for shipment...</p>`;
+
+        try {
+
+            const response = await fetch("http://127.0.0.1:8000/shipments");
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch shipments");
+            }
+
+            const shipments = await response.json();
+
+            const shipment = shipments.find(
+                s => String(s.shipment_id) === shipmentId
+            );
+
+            if (!shipment) {
+
+                resultContainer.innerHTML = `
+                    <p class="tracking-error">
+                        No shipment found with ID #${shipmentId}.
+                    </p>
+                `;
+
+                return;
+            }
+
+            const statusClass = shipment.status
+                ?.toLowerCase()
+                .replace(/\s+/g, "-");
+
+            resultContainer.innerHTML = `
+                <div class="tracking-result-card">
+
+                    <h3>Shipment #${shipment.shipment_id}</h3>
+
+                    <p><strong>Origin:</strong> ${shipment.origin}</p>
+
+                    <p><strong>Destination:</strong> ${shipment.destination}</p>
+
+                    <p><strong>Booking Date:</strong> ${shipment.shipment_date}</p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        <span class="status ${statusClass}">
+                            ${shipment.status}
+                        </span>
+                    </p>
+
+                    <p>
+                        <strong>Delivery Date:</strong>
+                        ${shipment.delivery_date || "Not yet delivered"}
+                    </p>
+
+                </div>
+            `;
+
+        } catch (error) {
+
+            console.error(error);
+
+            resultContainer.innerHTML = `
+                <p class="tracking-error">
+                    Unable to track shipment. Check if the backend is running.
+                </p>
+            `;
+
+        }
+
+    }
+
+    // ==================================
+    // INITIALIZE
+    // ==================================
+
+    document.addEventListener("DOMContentLoaded", () => {
+
+        loadShipments();
+
+        const year = document.getElementById("year");
+
+        if (year) {
+            year.textContent = new Date().getFullYear();
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
